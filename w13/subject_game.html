@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>成语接龙 · 华文小助手（实验4定稿）</title>
+  <style>
+    /* ========== CSS 样式段（结构/样式/逻辑三段之一：样式定位） ========== */
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --encourage: #16a34a;
+      --explain: #2563eb;
+      --correct: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: linear-gradient(135deg, #eef4ff 0%, #f8fafc 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 14px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 22px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .avatar-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .avatar-box {
+      width: 72px;
+      height: 72px;
+      flex: 0 0 72px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .bubble-wrap { flex: 1; min-width: 0; }
+    .bubble {
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-left: 4px solid var(--explain);
+      word-break: break-word;
+    }
+    .bubble.encourage { background: #ecfdf5; color: #14532d; border-left-color: var(--encourage); }
+    .bubble.correct   { background: #fef2f2; color: #7f1d1d; border-left-color: var(--correct); }
+    .bubble.explain   { background: #eff6ff; color: #1e3a8a; border-left-color: var(--explain); }
+    .emotion-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    #box {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--primary);
+      text-align: center;
+      padding: 16px;
+      background: #eff6ff;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px dashed #93c5fd;
+    }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input[type="text"] {
+      flex: 1;
+      font-size: 16px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: transform .08s ease, opacity .2s;
+    }
+    button:hover { opacity: .92; }
+    button:active { transform: scale(.98); }
+    button.secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    button.danger-demo {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .btn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #tip {
+      min-height: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 6px 0;
+    }
+    #tip.encourage { color: var(--encourage); }
+    #tip.correct   { color: var(--correct); }
+    #tip.explain   { color: var(--explain); }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    #l0Bubble {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 10px;
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- ========== HTML 结构段（结构定位） ========== -->
+    <h1>成语接龙 · 华文小助手</h1>
+    <p class="subtitle">首字接上一成语尾字 · 支持情绪标签表情（L1）与降级纯文本气泡（L0）</p>
+
+    <!-- 形象与对话气泡区（L1 / L0） -->
+    <section class="avatar-panel" aria-label="助手形象反馈区">
+      <div class="avatar-box" id="avatarBox">
+        <img id="avatarImg" alt="华文小助手表情" />
+      </div>
+      <div class="bubble-wrap">
+        <div id="bubble" class="bubble explain">准备好了吗？请接「山」字开头的四字成语。</div>
+        <span id="emotionTag" class="emotion-tag">当前情绪标签：讲解（explain） | L1 形象模式</span>
+        <div id="l0Bubble" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 当前成语与状态 -->
+    <div id="box">愚公移山</div>
+    <div class="status-row">
+      <span>待接尾字：<strong id="lastChar">山</strong></span>
+      <span>得分：<strong id="score">0</strong></span>
+      <span>连击：<strong id="combo">0</strong></span>
+    </div>
+
+    <!-- 输入与操作 -->
+    <div class="input-row">
+      <input id="ans" type="text" maxlength="8" placeholder="接一个四字成语（首字＝上一成语尾字）" />
+      <button onclick="check()">提交</button>
+    </div>
+
+    <div class="btn-bar">
+      <button class="secondary" onclick="giveHint()">提示（讲解）</button>
+      <button class="secondary" onclick="resetGame()">重新开始</button>
+      <button class="danger-demo" onclick="simulateImageMissing()">模拟素材缺失（演示L0降级）</button>
+      <button class="secondary" onclick="restoreAvatar()">恢复L1形象</button>
+    </div>
+
+    <p id="tip" class="explain"></p>
+
+    <div class="meta">
+      <div>规则：非空 → 4个汉字 → 不重复 → 首字＝待接尾字（核心判定：w[0] === last）。</div>
+      <div>情绪映射：答对→鼓励(encourage)；答错→纠错(correct)；提示/演示→讲解(explain)。</div>
+      <div id="fallbackNote">降级状态：未触发（正常L1图片表情模式）。</div>
+    </div>
+  </main>
+
+  <script>
+    /* ========== JS 逻辑段（逻辑定位：状态变量 + 判定关卡 + 情绪反馈） ========== */
+
+    // 片段3：状态变量——游戏的「记忆」
+    let last = "山";                          // 待接尾字
+    let score = 0;                            // 得分
+    let combo = 0;                            // 连击
+    let used = ["愚公移山"];                  // 已用成语，防重复
+    let hintCooldown = false;
+
+    // 扩展成语库（24个正向常用成语，含以“山”开头词条，防无解）
+    const DICT = [
+      "愚公移山", "山清水秀", "秀外慧中", "中流砥柱", "柱石之坚",
+      "山穷水尽", "尽心尽力", "力争上游", "游刃有余", "余音绕梁",
+      "山明水秀", "秀色可餐", "餐风露宿", "宿雨餐风", "风和日丽",
+      "山高水长", "长驱直入", "入木三分", "分秒必争", "争先恐后",
+      "山盟海誓", "誓不罢休", "休戚与共", "共襄盛举", "举一反三"
+    ];
+
+    // L1 自绘 SVG 表情素材（Data URI，避免外链侵权；支持被模拟加载失败以验证 L0 降级）
+    const AVATARS = {
+      encourage: "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="#ecfdf5" stroke="#16a34a" stroke-width="4"/>
+          <circle cx="36" cy="42" r="6" fill="#14532d"/>
+          <circle cx="64" cy="42" r="6" fill="#14532d"/>
+          <path d="M32 62 Q50 78 68 62" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M18 24 L28 30 M82 24 L72 30" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      `),
+      explain: "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="#eff6ff" stroke="#2563eb" stroke-width="4"/>
+          <circle cx="36" cy="42" r="5" fill="#1e3a8a"/>
+          <circle cx="64" cy="42" r="5" fill="#1e3a8a"/>
+          <line x1="36" y1="65" x2="64" y2="65" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+          <rect x="62" y="58" width="22" height="16" rx="2" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        </svg>
+      `),
+      correct: "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+          <circle cx="36" cy="42" r="5" fill="#7f1d1d"/>
+          <circle cx="64" cy="42" r="5" fill="#7f1d1d"/>
+          <path d="M34 68 Q50 56 66 68" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+          <path d="M22 22 L34 34 M78 22 L66 34" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      `)
+    };
+
+    // 元素引用
+    const boxEl = document.getElementById("box");
+    const lastEl = document.getElementById("lastChar");
+    const scoreEl = document.getElementById("score");
+    const comboEl = document.getElementById("combo");
+    const tipEl = document.getElementById("tip");
+    const avatarImg = document.getElementById("avatarImg");
+    const bubbleEl = document.getElementById("bubble");
+    const emotionTagEl = document.getElementById("emotionTag");
+    const l0BubbleEl = document.getElementById("l0Bubble");
+    const fallbackNoteEl = document.getElementById("fallbackNote");
+
+    // L0 降级状态与3秒节流
+    let isL0Fallback = false;
+    let lastL0TipAt = 0;
+
+    /**
+     * M2 定稿服务边界：
+     * 输入：情绪标签 tag ∈ {"encourage","explain","correct"} + 文本 text
+     * 输出：{ tag, frameKey, expression, bubbleClass, text, mode: 'L1'|'L0' }
+     */
+    function avatarService(tag, text) {
+      const map = {
+        encourage: { frameKey: "encourage", expression: "微笑点赞/星星眼", bubbleClass: "encourage", label: "鼓励（encourage）" },
+        explain:   { frameKey: "explain",   expression: "举书讲解/平视",   bubbleClass: "explain",   label: "讲解（explain）" },
+        correct:   { frameKey: "correct",   expression: "摇头提醒/纠错",   bubbleClass: "correct",   label: "纠错（correct）" }
+      };
+      const meta = map[tag] || map.explain;
+      return {
+        tag,
+        frameKey: meta.frameKey,
+        expression: meta.expression,
+        bubbleClass: meta.bubbleClass,
+        label: meta.label,
+        text,
+        mode: isL0Fallback ? "L0" : "L1"
+      };
+    }
+
+    // 渲染反馈：同步切换表情图 + 气泡 + L0文本降级
+    function renderFeedback(tag, text) {
+      const res = avatarService(tag, text);
+      tipEl.className = res.bubbleClass;
+      tipEl.textContent = text;
+      bubbleEl.className = "bubble " + res.bubbleClass;
+      bubbleEl.textContent = text;
+
+      if (!isL0Fallback) {
+        avatarImg.src = AVATARS[res.frameKey];
+        avatarImg.style.display = "block";
+        l0BubbleEl.style.display = "none";
+        emotionTagEl.textContent = `当前情绪标签：${res.label} | 表情帧：${res.expression} | L1 形象模式`;
+        fallbackNoteEl.textContent = "降级状态：未触发（正常L1图片表情模式）。";
+      } else {
+        // L0 降级：图片缺失时回退纯文本气泡，3秒内最多提示一次
+        avatarImg.style.display = "none";
+        const now = Date.now();
+        if (now - lastL0TipAt >= 3000) {
+          l0BubbleEl.style.display = "block";
+          l0BubbleEl.textContent = `【L0降级纯文本气泡】情绪标签=${res.label}；${text}`;
+          lastL0TipAt = now;
+        }
+        emotionTagEl.textContent = `当前情绪标签：${res.label} | 降级模式：L0纯文本气泡`;
+        fallbackNoteEl.textContent = "降级状态：图片素材缺失，已回退纯文本气泡（L0），3秒节流提示生效。";
+      }
+    }
+
+    // 图片加载失败自动触发 L0 降级
+    avatarImg.addEventListener("error", function () {
+      isL0Fallback = true;
+      renderFeedback("explain", "图片素材加载失败，已自动切换为纯文本气泡提示。");
+    });
+
+    // 手动模拟图片缺失（用于验收演示）
+    function simulateImageMissing() {
+      isL0Fallback = true;
+      lastL0TipAt = 0;
+      renderFeedback("explain", "演示：形象图片缺失，降级为L0纯文本气泡（3秒内仅提示一次）。");
+    }
+
+    function restoreAvatar() {
+      isL0Fallback = false;
+      renderFeedback("explain", "已恢复L1形象表情模式。");
+    }
+
+    // 提示词库：找以当前 last 开头的未使用成语
+    function findHintCandidates() {
+      return DICT.filter(w => w[0] === last && !used.includes(w));
+    }
+
+    // 主动提示（讲解情绪）
+    function giveHint() {
+      if (hintCooldown) return;
+      hintCooldown = true;
+      setTimeout(() => (hintCooldown = false), 800);
+      const candidates = findHintCandidates();
+      score = Math.max(0, score - 2);
+      scoreEl.textContent = score;
+      if (candidates.length > 0) {
+        const sample = candidates[0];
+        renderFeedback("explain", `讲解提示：可以接「${sample[0]}」开头的成语，例如：${sample[0]}…（提示扣2分）`);
+      } else {
+        renderFeedback("explain", `讲解提示：当前词库中以「${last}」开头的成语已用完，可尝试输入你掌握的其他同首字成语。`);
+      }
+    }
+
+    // 核心判定逻辑（片段2：三道/四道关卡）
+    function check() {
+      const raw = document.getElementById("ans").value.trim();
+      const w = raw.replace(/\s+/g, "");
+
+      // 关卡1：非空
+      if (!w) {
+        combo = 0; comboEl.textContent = combo;
+        renderFeedback("correct", "请输入一个四字成语后再提交。");
+        return;
+      }
+
+      // 关卡2：长度＝4且全为汉字（防短词/数字/符号刷分）
+      if (w.length !== 4 || !/^[\u4e00-\u9fa5]{4}$/.test(w)) {
+        combo = 0; comboEl.textContent = combo;
+        renderFeedback("correct", "成语应为4个汉字，请检查长度和字符。");
+        return;
+      }
+
+      // 关卡3：去重
+      if (used.includes(w)) {
+        combo = 0; comboEl.textContent = combo;
+        renderFeedback("correct", "这个成语已经用过啦，换一个。");
+        return;
+      }
+
+      // 关卡4：核心判定——首字 === 上一成语尾字
+      if (w[0] === last) {
+        score += 10;
+        combo += 1;
+        scoreEl.textContent = score;
+        comboEl.textContent = combo;
+        used.push(w);
+        const prevLast = last;
+        last = w[w.length - 1]; // 尾字接力
+        boxEl.textContent = w;
+        lastEl.textContent = last;
+        document.getElementById("ans").value = "";
+        renderFeedback(
+          "encourage",
+          `答对啦！「${w}」接龙成功，加10分！下一轮请接「${last}」字开头（上一尾字：${prevLast}）。`
+        );
+      } else {
+        combo = 0;
+        comboEl.textContent = combo;
+        renderFeedback("correct", `首字错误：应接「${last}」，你的输入「${w[0]}」不符。`);
+      }
+    }
+
+    // 回车提交
+    document.getElementById("ans").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") check();
+    });
+
+    function resetGame() {
+      last = "山";
+      score = 0;
+      combo = 0;
+      used = ["愚公移山"];
+      boxEl.textContent = "愚公移山";
+      lastEl.textContent = last;
+      scoreEl.textContent = score;
+      comboEl.textContent = combo;
+      document.getElementById("ans").value = "";
+      isL0Fallback = false;
+      renderFeedback("explain", "已重新开始：当前成语「愚公移山」，请接「山」字开头的四字成语。");
+    }
+
+    // 初始化
+    renderFeedback("explain", "准备好了吗？请接「山」字开头的四字成语。");
+  </script>
+</body>
+</html>
